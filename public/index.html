@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f2e7">
+  <title>The Sanctuary of Open Daylight</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f2e7;
+      --surface: #fffdf7;
+      --surface-soft: #edf4ef;
+      --ink: #293b39;
+      --muted: #65756e;
+      --sage: #527a67;
+      --sage-deep: #355a49;
+      --sun: #b48b3b;
+      --sun-pale: #eee1bd;
+      --line: #d7ddce;
+      --error: #8d3937;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% -12%, rgba(245, 220, 151, 0.42), transparent 58%),
+        linear-gradient(180deg, #f8f6ed 0%, var(--paper) 48rem);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.65;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--sage);
+      outline-offset: 3px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .page-shell {
+      width: min(100% - 2rem, 940px);
+      margin: 0 auto;
+      padding: 2.5rem 0 4rem;
+    }
+
+    .masthead {
+      padding: 0.5rem 0 1.8rem;
+      text-align: center;
+    }
+
+    .sun-mark {
+      display: inline-grid;
+      width: 3.2rem;
+      height: 3.2rem;
+      place-items: center;
+      margin-bottom: 0.75rem;
+      border: 1px solid var(--sun);
+      border-radius: 50%;
+      color: var(--sun);
+      font-size: 1.35rem;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 0.5rem;
+      color: var(--sage-deep);
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 400;
+      letter-spacing: 0.025em;
+    }
+
+    .subtitle {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+      font-style: italic;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--sun);
+      background: rgba(255, 253, 247, 0.94);
+      box-shadow: 0 12px 34px rgba(58, 76, 62, 0.08);
+    }
+
+    .daylight-banner {
+      margin-bottom: 1.5rem;
+      padding: 1.35rem 1.5rem;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin-bottom: 0.45rem;
+      color: var(--sage);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .daylight-banner h2 {
+      margin-bottom: 0.65rem;
+      color: var(--sage-deep);
+      font-size: 1.18rem;
+      font-weight: 400;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .daily-axiom {
+      margin: 0;
+      color: var(--ink);
+      font-size: 1.04rem;
+      font-style: italic;
+      line-height: 1.7;
+    }
+
+    .axiom-author {
+      display: block;
+      margin-top: 0.35rem;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-style: normal;
+    }
+
+    .message {
+      margin: 0 0 1.25rem;
+      padding: 0.8rem 1rem;
+      border: 1px solid #d5a39b;
+      background: #fff5f1;
+      color: var(--error);
+      line-height: 1.5;
+    }
+
+    .auth-panel,
+    .dashboard-panel {
+      padding: clamp(1.2rem, 4vw, 2rem);
+    }
+
+    .section-heading {
+      margin-bottom: 1.25rem;
+      color: var(--sage-deep);
+      font-size: 1.45rem;
+      font-weight: 400;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 0.65rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tab-button {
+      margin-bottom: -1px;
+      padding: 0.7rem 1rem;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .tab-button[aria-selected="true"] {
+      border-bottom-color: var(--sage);
+      color: var(--sage-deep);
+    }
+
+    .form-stack {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    label,
+    .field-label {
+      color: var(--ink);
+      font-size: 0.94rem;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid #c9d2c7;
+      border-radius: 3px;
+      background: #fffefa;
+      color: var(--ink);
+      padding: 0.75rem 0.85rem;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--sage);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(82, 122, 103, 0.13);
+    }
+
+    textarea {
+      min-height: 8rem;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .checkbox-group {
+      display: grid;
+      gap: 0.8rem;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+
+    .check-row {
+      display: grid;
+      grid-template-columns: 1.1rem 1fr;
+      align-items: start;
+      gap: 0.7rem;
+      color: var(--ink);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .check-row input {
+      width: 1rem;
+      height: 1rem;
+      margin: 0.18rem 0 0;
+      padding: 0;
+      accent-color: var(--sage);
+    }
+
+    .button {
+      min-height: 2.7rem;
+      padding: 0.7rem 1.15rem;
+      border: 1px solid var(--sage-deep);
+      border-radius: 3px;
+      background: var(--sage);
+      color: #fffdf7;
+      letter-spacing: 0.025em;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .button:hover:not(:disabled) {
+      border-color: #294d3d;
+      background: var(--sage-deep);
+    }
+
+    .button-secondary {
+      border-color: #a7b5a8;
+      background: transparent;
+      color: var(--sage-deep);
+    }
+
+    .button-secondary:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    .button-quiet {
+      min-height: 2.2rem;
+      padding: 0.45rem 0.75rem;
+      border-color: #c9d2c7;
+      background: transparent;
+      color: var(--sage-deep);
+      font-size: 0.86rem;
+    }
+
+    .button-quiet:hover:not(:disabled) {
+      background: #edf4ef;
+    }
+
+    .dashboard-topline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .identity {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .identity-name {
+      margin: 0;
+      color: var(--ink);
+      font-size: 1.25rem;
+      font-weight: 400;
+    }
+
+    .role-badge {
+      padding: 0.25rem 0.55rem;
+      border: 1px solid #bdab75;
+      border-radius: 2rem;
+      color: #80632c;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .details-grid,
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1.7rem;
+    }
+
+    .detail-card,
+    .stat-card {
+      min-height: 5.2rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--line);
+      background: #f8faf5;
+    }
+
+    .detail-label,
+    .stat-label {
+      display: block;
+      margin-bottom: 0.45rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.065em;
+      text-transform: uppercase;
+    }
+
+    .detail-value,
+    .stat-value {
+      overflow-wrap: anywhere;
+      color: var(--sage-deep);
+      font-size: 1.05rem;
+    }
+
+    .subsection {
+      margin-top: 1.7rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .subsection h3,
+    .sanctuary h3 {
+      margin-bottom: 1rem;
+      color: var(--sage-deep);
+      font-size: 1.15rem;
+      font-weight: 400;
+    }
+
+    .entry-list {
+      display: grid;
+      gap: 0.8rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .entry-card {
+      padding: 1rem;
+      border: 1px solid var(--line);
+      background: #fbfcf8;
+    }
+
+    .entry-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .entry-rating {
+      color: #80632c;
+    }
+
+    .entry-reflection {
+      margin: 0 0 0.9rem;
+      overflow-wrap: anywhere;
+      color: var(--ink);
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    .empty-state {
+      margin: 0;
+      padding: 1rem;
+      border: 1px dashed #c9d2c7;
+      color: var(--muted);
+      font-style: italic;
+      text-align: center;
+    }
+
+    .sanctuary {
+      margin-top: 1.7rem;
+      padding: 1.25rem;
+      border: 1px solid #c9d5c8;
+      border-top: 3px solid var(--sun);
+      background: #f1f7f0;
+    }
+
+    .sanctuary .eyebrow {
+      color: #80632c;
+    }
+
+    .footnote {
+      margin: 1.5rem 0 0;
+      color: #77827a;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      .page-shell {
+        width: min(100% - 1rem, 940px);
+        padding-top: 1.2rem;
+      }
+
+      .daylight-banner {
+        padding: 1rem;
+      }
+
+      .dashboard-topline {
+        align-items: flex-start;
+      }
+
+      .dashboard-topline .button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="masthead">
+      <div class="sun-mark" aria-hidden="true">☼</div>
+      <h1>The Sanctuary of Open Daylight</h1>
+      <p class="subtitle">A gentle practice of gratitude, presence, and honest reflection</p>
+    </header>
+
+    <section class="panel daylight-banner" aria-labelledby="daylight-heading">
+      <p class="eyebrow">A moment for today</p>
+      <h2 id="daylight-heading">Open Daylight</h2>
+      <p class="daily-axiom" id="meditation-quote" aria-live="polite">
+        A quiet moment is waiting for you.
+      </p>
+      <span class="axiom-author" id="meditation-author"></span>
+    </section>
+
+    <div id="app-message" class="message" role="alert" hidden></div>
+
+    <section id="auth-view" class="panel auth-panel" aria-labelledby="auth-heading">
+      <h2 class="section-heading" id="auth-heading">Welcome</h2>
+      <div class="auth-tabs" role="tablist" aria-label="Account access">
+        <button class="tab-button" id="login-tab" type="button" role="tab"
+          aria-controls="login-form" aria-selected="true">Sign in</button>
+        <button class="tab-button" id="register-tab" type="button" role="tab"
+          aria-controls="register-form" aria-selected="false">Create account</button>
+      </div>
+
+      <form id="login-form" class="form-stack" role="tabpanel" aria-labelledby="login-tab">
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" name="username" type="text" autocomplete="username"
+            maxlength="100" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password"
+            autocomplete="current-password" required>
+        </div>
+        <button class="button" type="submit">Continue</button>
+      </form>
+
+      <form id="register-form" class="form-stack" role="tabpanel"
+        aria-labelledby="register-tab" hidden>
+        <div class="field">
+          <label for="register-username">Username</label>
+          <input id="register-username" name="username" type="text" autocomplete="username"
+            maxlength="100" required>
+        </div>
+        <div class="field">
+          <label for="register-password">Password</label>
+          <input id="register-password" name="password" type="password"
+            autocomplete="new-password" required>
+        </div>
+        <button class="button" type="submit">Create account</button>
+      </form>
+    </section>
+
+    <section id="dashboard-view" class="panel dashboard-panel"
+      aria-labelledby="dashboard-heading" hidden>
+      <div class="dashboard-topline">
+        <div>
+          <p class="eyebrow">Your daily practice</p>
+          <div class="identity">
+            <h2 class="identity-name" id="dashboard-heading"></h2>
+            <span class="role-badge" id="user-role"></span>
+          </div>
+        </div>
+        <button class="button button-secondary" id="logout-button" type="button">Sign out</button>
+      </div>
+
+      <div class="details-grid" aria-label="Account details">
+        <div class="detail-card">
+          <span class="detail-label">Current status</span>
+          <span class="detail-value" id="user-status"></span>
+        </div>
+      </div>
+
+      <form id="examen-form" class="form-stack">
+        <h3 class="section-heading">Today's Examen</h3>
+        <div class="field">
+          <label for="gratitude-witnessing">Gratitude &amp; Witnessing</label>
+          <textarea id="gratitude-witnessing" name="gratitudeAndWitnessing"
+            maxlength="10000" placeholder="What are you grateful for? What did you notice today?"
+            required></textarea>
+        </div>
+        <div class="field">
+          <label for="stillness-rating">Stillness in Daylight</label>
+          <select id="stillness-rating" name="stillnessInDaylight" required>
+            <option value="1">1 — A gentle pause</option>
+            <option value="2">2 — A quiet breath</option>
+            <option value="3" selected>3 — Steady calm</option>
+            <option value="4">4 — Deep serenity</option>
+            <option value="5">5 — Radiant stillness</option>
+          </select>
+        </div>
+        <div class="checkbox-group">
+          <label class="check-row">
+            <input name="truthAndNonOwnership" type="checkbox" required>
+            <span>I stand in open daylight without claiming authorship over what is not mine.</span>
+          </label>
+        </div>
+        <button class="button" type="submit">Save today's Examen</button>
+      </form>
+
+      <section class="subsection" aria-labelledby="entries-heading">
+        <h3 id="entries-heading">Your Reflections</h3>
+        <ol class="entry-list" id="entry-list" aria-live="polite"></ol>
+      </section>
+
+      <section id="abbot-sanctuary" class="sanctuary"
+        aria-labelledby="sanctuary-heading" hidden>
+        <p class="eyebrow">Shared care</p>
+        <h3 id="sanctuary-heading">Abbot's Oversight</h3>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Average Stillness in Daylight</span>
+            <span class="stat-value" id="stat-average">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Novices</span>
+            <span class="stat-value" id="stat-novices">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Examen Entries</span>
+            <span class="stat-value" id="stat-entries">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Novices Awaiting Reflection</span>
+            <span class="stat-value" id="stat-awaiting">—</span>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <p class="footnote">Your reflections are private to your account; shared oversight contains totals only.</p>
+  </main>
+
+  <script>
+    (() => {
+      const TOKEN_KEY = 'sanctuaryOpenDaylightToken';
+      const USER_KEY = 'sanctuaryOpenDaylightUser';
+      const elements = {
+        authView: document.getElementById('auth-view'),
+        dashboardView: document.getElementById('dashboard-view'),
+        message: document.getElementById('app-message'),
+        loginTab: document.getElementById('login-tab'),
+        registerTab: document.getElementById('register-tab'),
+        loginForm: document.getElementById('login-form'),
+        registerForm: document.getElementById('register-form'),
+        dashboardHeading: document.getElementById('dashboard-heading'),
+        userRole: document.getElementById('user-role'),
+        userStatus: document.getElementById('user-status'),
+        entryList: document.getElementById('entry-list'),
+        sanctuary: document.getElementById('abbot-sanctuary'),
+        quote: document.getElementById('meditation-quote'),
+        quoteAuthor: document.getElementById('meditation-author')
+      };
+
+      let token = sessionStorage.getItem(TOKEN_KEY);
+      let currentUser = null;
+      try {
+        currentUser = JSON.parse(sessionStorage.getItem(USER_KEY) || 'null');
+      } catch (error) {
+        sessionStorage.removeItem(USER_KEY);
+      }
+
+      function showMessage(message) {
+        elements.message.textContent = message;
+        elements.message.hidden = !message;
+      }
+
+      function normalizedStatus(status) {
+        return status === 'Awaiting Reflection' ? status : 'Present in Daylight';
+      }
+
+      function clearSession() {
+        token = null;
+        currentUser = null;
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(USER_KEY);
+        elements.dashboardView.hidden = true;
+        elements.authView.hidden = false;
+        elements.sanctuary.hidden = true;
+      }
+
+      function setAuthMode(mode) {
+        const registering = mode === 'register';
+        elements.loginForm.hidden = registering;
+        elements.registerForm.hidden = !registering;
+        elements.loginTab.setAttribute('aria-selected', String(!registering));
+        elements.registerTab.setAttribute('aria-selected', String(registering));
+        showMessage('');
+      }
+
+      function saveSession(data) {
+        if (!data || typeof data.token !== 'string' || !data.user) {
+          throw new Error('The server returned an incomplete account response.');
+        }
+
+        token = data.token;
+        currentUser = data.user;
+        currentUser.status = normalizedStatus(currentUser.status);
+        sessionStorage.setItem(TOKEN_KEY, token);
+        sessionStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+        renderUser();
+        elements.authView.hidden = true;
+        elements.dashboardView.hidden = false;
+        showMessage('');
+        loadDashboardData();
+      }
+
+      function renderUser() {
+        if (!currentUser) {
+          return;
+        }
+        currentUser.status = normalizedStatus(currentUser.status);
+        elements.dashboardHeading.textContent = currentUser.username || 'Member';
+        elements.userRole.textContent = currentUser.role || 'Novice';
+        elements.userStatus.textContent = currentUser.status;
+        elements.sanctuary.hidden = currentUser.role !== 'Abbot';
+      }
+
+      async function request(url, options, authenticated) {
+        const requestOptions = options || {};
+        const headers = new Headers(requestOptions.headers || {});
+        if (requestOptions.body && !headers.has('Content-Type')) {
+          headers.set('Content-Type', 'application/json');
+        }
+        if (authenticated !== false && token) {
+          headers.set('Authorization', 'Bearer ' + token);
+        }
+
+        let response;
+        try {
+          response = await fetch(url, Object.assign({}, requestOptions, { headers }));
+        } catch (error) {
+          throw new Error('Unable to reach the Sanctuary. Check your connection and try again.');
+        }
+
+        let result = null;
+        try {
+          result = await response.json();
+        } catch (error) {
+          result = null;
+        }
+        if (!response.ok) {
+          const apiError = new Error(
+            result && result.error ? result.error : 'The request could not be completed.'
+          );
+          apiError.status = response.status;
+          throw apiError;
+        }
+        return result;
+      }
+
+      function handleProtectedError(error) {
+        if (error.status === 401) {
+          clearSession();
+          showMessage('Your session has ended. Please sign in again.');
+          return;
+        }
+        showMessage(error.message || 'The request could not be completed.');
+      }
+
+      async function loadEntries() {
+        const result = await request('/api/examen');
+        const entries = Array.isArray(result && result.examens) ? result.examens : [];
+        elements.entryList.replaceChildren();
+
+        if (entries.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'empty-state';
+          empty.textContent = 'Your reflection journal is ready for its first entry.';
+          elements.entryList.appendChild(empty);
+          return;
+        }
+
+        entries.forEach(entry => {
+          const item = document.createElement('li');
+          item.className = 'entry-card';
+
+          const head = document.createElement('div');
+          head.className = 'entry-head';
+          const rating = document.createElement('span');
+          rating.className = 'entry-rating';
+          rating.textContent = 'Stillness in Daylight: ' + entry.stillnessInDaylight + ' / 5';
+          const date = document.createElement('time');
+          const parsedDate = new Date(entry.createdAt);
+          if (!Number.isNaN(parsedDate.getTime())) {
+            date.dateTime = parsedDate.toISOString();
+            date.textContent = parsedDate.toLocaleString();
+          } else {
+            date.textContent = 'Date unavailable';
+          }
+          head.append(rating, date);
+
+          const reflection = document.createElement('p');
+          reflection.className = 'entry-reflection';
+          reflection.textContent = entry.gratitudeAndWitnessing || '';
+
+          const deleteButton = document.createElement('button');
+          deleteButton.type = 'button';
+          deleteButton.className = 'button button-quiet';
+          deleteButton.textContent = 'Delete reflection';
+          deleteButton.addEventListener('click', () => deleteEntry(entry._id, deleteButton));
+
+          item.append(head, reflection, deleteButton);
+          elements.entryList.appendChild(item);
+        });
+      }
+
+      async function loadStats() {
+        const stats = await request('/api/abbot/stats');
+        const average = stats && Number.isFinite(stats.averageStillnessInDaylight)
+          ? stats.averageStillnessInDaylight.toFixed(2)
+          : '—';
+        document.getElementById('stat-average').textContent = average;
+        document.getElementById('stat-novices').textContent = String(stats.totalNovices || 0);
+        document.getElementById('stat-entries').textContent =
+          String(stats.totalExamenEntries || 0);
+        document.getElementById('stat-awaiting').textContent =
+          String(stats.novicesAwaitingReflection || 0);
+      }
+
+      async function loadDashboardData() {
+        try {
+          await loadEntries();
+          if (currentUser && currentUser.role === 'Abbot') {
+            await loadStats();
+          }
+        } catch (error) {
+          handleProtectedError(error);
+        }
+      }
+
+      async function deleteEntry(id, button) {
+        button.disabled = true;
+        try {
+          await request('/api/examen/' + encodeURIComponent(id), { method: 'DELETE' });
+          await loadEntries();
+          if (currentUser && currentUser.role === 'Abbot') {
+            await loadStats();
+          }
+          showMessage('Your reflection has been removed.');
+        } catch (error) {
+          handleProtectedError(error);
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      async function loadMeditation() {
+        try {
+          const result = await request('/api/meditation', undefined, false);
+          if (!result || typeof result.quote !== 'string') {
+            throw new Error('The daily reflection is unavailable.');
+          }
+          elements.quote.textContent = '“' + result.quote + '”';
+          elements.quoteAuthor.textContent = result.author ? '— ' + result.author : '';
+        } catch (error) {
+          elements.quote.textContent =
+            'Meet this day with gratitude, and allow each moment to be seen clearly.';
+          elements.quoteAuthor.textContent = '— The Sanctuary of Open Daylight';
+        }
+      }
+
+      elements.loginTab.addEventListener('click', () => setAuthMode('login'));
+      elements.registerTab.addEventListener('click', () => setAuthMode('register'));
+
+      elements.loginForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        showMessage('');
+        const submitButton = elements.loginForm.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        try {
+          const form = new FormData(elements.loginForm);
+          const data = await request('/api/login', {
+            method: 'POST',
+            body: JSON.stringify({
+              username: form.get('username'),
+              password: form.get('password')
+            })
+          }, false);
+          saveSession(data);
+          elements.loginForm.reset();
+        } catch (error) {
+          showMessage(error.message || 'Unable to sign in.');
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+
+      elements.registerForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        showMessage('');
+        const submitButton = elements.registerForm.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        try {
+          const form = new FormData(elements.registerForm);
+          const data = await request('/api/register', {
+            method: 'POST',
+            body: JSON.stringify({
+              username: form.get('username'),
+              password: form.get('password')
+            })
+          }, false);
+          saveSession(data);
+          elements.registerForm.reset();
+        } catch (error) {
+          showMessage(error.message || 'Unable to create the account.');
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+
+      document.getElementById('examen-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        showMessage('');
+        const formElement = event.currentTarget;
+        const submitButton = formElement.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        try {
+          const form = new FormData(formElement);
+          await request('/api/examen', {
+            method: 'POST',
+            body: JSON.stringify({
+              gratitudeAndWitnessing: form.get('gratitudeAndWitnessing'),
+              stillnessInDaylight: Number(form.get('stillnessInDaylight')),
+              truthAndNonOwnership: form.get('truthAndNonOwnership') === 'on'
+            })
+          });
+          formElement.reset();
+          currentUser.status = 'Present in Daylight';
+          sessionStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+          renderUser();
+          await loadEntries();
+          if (currentUser.role === 'Abbot') {
+            await loadStats();
+          }
+          showMessage('Your Examen has been saved.');
+        } catch (error) {
+          handleProtectedError(error);
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+
+      document.getElementById('logout-button').addEventListener('click', () => {
+        clearSession();
+        showMessage('You have signed out.');
+      });
+
+      loadMeditation();
+      if (token && currentUser && typeof currentUser.username === 'string') {
+        currentUser.status = normalizedStatus(currentUser.status);
+        elements.authView.hidden = true;
+        elements.dashboardView.hidden = false;
+        renderUser();
+        loadDashboardData();
+      } else {
+        clearSession();
+      }
+    })();
+  </script>
+</body>
+</html>
